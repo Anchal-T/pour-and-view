@@ -1,0 +1,12 @@
+# Lets octo try this app and offer fixes: https://github.com/Anchal-T/octo
+# It runs only when octo starts it. It can read this repo, not change it.
+name: octo
+on:
+  repository_dispatch:
+    types: [octo-check]
+permissions:
+  contents: read
+  id-token: write # proves to octo which repo is running
+jobs:
+  check:
+    uses: Anchal-T/octo/.github/workflows/app-check.yml@main
