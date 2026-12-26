@@ -1,4 +1,6 @@
 
+import { useState, type FormEvent } from "react";
+import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +8,34 @@ import { Separator } from "@/components/ui/separator";
 import { Leaf, Heart, Award, MapPin, Phone, Mail, Clock } from "lucide-react";
 
 const Index = () => {
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setSending(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      // The endpoint answers 201 only once the message has been stored.
+      if (response.status !== 201) throw new Error(`Unexpected status ${response.status}`);
+      form.reset();
+      toast({ title: "Message sent", description: "Thank you for getting in touch!" });
+    } catch (error) {
+      console.error("Failed to send contact message", error);
+      toast({
+        variant: "destructive",
+        title: "Message could not be sent",
+        description: "Please try again, or contact us by phone or email.",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
   const products = [
     {
       name: "Wildflower Honey Tea",
@@ -186,13 +216,15 @@ const Index = () => {
               </div>
               <div className="bg-green-700 p-8 rounded-lg">
                 <h3 className="text-2xl font-semibold mb-6">Get In Touch</h3>
-                <div className="space-y-4">
+                <form className="space-y-4" onSubmit={handleSubmit}>
                   <div>
                     <label className="block text-sm font-medium mb-2">Name</label>
                     <input 
                       type="text" 
                       className="w-full px-4 py-2 bg-green-600 border border-green-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
                       placeholder="Your name"
+                      name="name"
+                      required
                     />
                   </div>
                   <div>
@@ -201,6 +233,8 @@ const Index = () => {
                       type="email" 
                       className="w-full px-4 py-2 bg-green-600 border border-green-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
                       placeholder="your@email.com"
+                      name="email"
+                      required
                     />
                   </div>
                   <div>
@@ -208,12 +242,14 @@ const Index = () => {
                     <textarea 
                       className="w-full px-4 py-2 bg-green-600 border border-green-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400 h-24"
                       placeholder="Tell us about your experience..."
+                      name="message"
+                      required
                     />
                   </div>
-                  <Button className="w-full bg-green-500 hover:bg-green-400 text-white">
+                  <Button type="submit" disabled={sending} className="w-full bg-green-500 hover:bg-green-400 text-white">
                     Send Message
                   </Button>
-                </div>
+                </form>
               </div>
             </div>
           </div>
