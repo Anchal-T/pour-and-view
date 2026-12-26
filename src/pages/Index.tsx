@@ -1,4 +1,5 @@
-
+import { useState } from "react";
+import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +7,14 @@ import { Separator } from "@/components/ui/separator";
 import { Leaf, Heart, Award, MapPin, Phone, Mail, Clock } from "lucide-react";
 
 const Index = () => {
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+
+  const addToCart = (name: string) => {
+    setCart((current) => ({ ...current, [name]: (current[name] ?? 0) + 1 }));
+    toast({ title: "Added to cart", description: `${name} has been added to cart.` });
+  };
+
   const products = [
     {
       name: "Wildflower Honey Tea",
@@ -53,6 +62,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {cartCount > 0 && (
+        <div className="fixed top-4 left-4 z-50 rounded-full bg-green-600 px-4 py-2 text-white shadow-lg">
+          Cart: {cartCount}
+        </div>
+      )}
       {/* Hero Section with Background Image */}
       <section 
         className="relative h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
@@ -144,7 +158,7 @@ const Index = () => {
                 <CardContent>
                   <div className="flex justify-between items-center">
                     <span className="text-2xl font-bold text-green-800">{product.price}</span>
-                    <Button className="bg-green-600 hover:bg-green-700">Add to Cart</Button>
+                    <Button className="bg-green-600 hover:bg-green-700" onClick={() => addToCart(product.name)}>Add to Cart</Button>
                   </div>
                 </CardContent>
               </Card>
